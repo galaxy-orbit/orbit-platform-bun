@@ -4,15 +4,6 @@
 [![docs](https://img.shields.io/badge/docs-galaxy--orbit--framework.vercel.app-blue)](https://galaxy-orbit-framework.vercel.app)
 
 Part of the [Orbit framework](https://github.com/galaxy-orbit/packages) — a NestJS-style backend framework for [Bun](https://bun.sh).
-
-## Installation
-
-```bash
-bun add @galaxy-stack/orbit-platform-bun
-```
-
-# @galaxy-stack/orbit-platform-bun
-
 Bun-native HTTP platform for the Orbit framework — request handling, timeout middleware, CORS, static assets and error mapping on top of `Bun.serve`.
 
 ## Installation
