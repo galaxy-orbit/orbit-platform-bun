@@ -1,6 +1,6 @@
 {
   "name": "@galaxy-stack/orbit-platform-bun",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "description": "Bun.serve() adapter for Orbit",
   "type": "module",
   "main": "./dist/index.js",
@@ -20,8 +20,8 @@
     "changeset": "changeset"
   },
   "dependencies": {
-    "@galaxy-stack/orbit-core": "^0.3.0",
-    "@galaxy-stack/orbit-common": "^0.2.0"
+    "@galaxy-stack/orbit-core": "^0.4.0",
+    "@galaxy-stack/orbit-common": "^0.3.0"
   },
   "devDependencies": {
     "@types/bun": "latest",
@@ -30,7 +30,16 @@
     "@changesets/cli": "^2.27.0",
     "@types/node": "^22.0.0"
   },
+  "keywords": [
+    "orbit",
+    "bun",
+    "adapter",
+    "bun.serve",
+    "http",
+    "platform"
+  ],
   "author": "Orbit Team",
+  "sideEffects": false,
   "license": "MIT",
   "publishConfig": {
     "access": "public"
