@@ -1,8 +1,15 @@
 import type { Server } from 'bun';
+import { attachPeerResolver } from '@galaxy-stack/orbit-common';
 
 export interface BunAdapterOptions {
   port?: number;
   hostname?: string;
+  /**
+   * Expose error details (message + error name) in 500 responses.
+   * Default: false — plain errors are masked to a generic payload and the
+   * detail is logged server-side. Status-bearing errors (e.g. HttpException)
+   * always keep their safe payload.
+   */
   development?: boolean;
   reusePort?: boolean;
   maxRequestBodySize?: number;
@@ -23,7 +30,7 @@ export class BunHttpAdapter {
     this.options = {
       port: 3000,
       hostname: '0.0.0.0',
-      development: process.env.NODE_ENV !== 'production',
+      development: false,
       ...options,
     };
   }
@@ -44,6 +51,10 @@ export class BunHttpAdapter {
       reusePort: this.options.reusePort,
       maxRequestBodySize: this.options.maxRequestBodySize,
       fetch: async (request: Request) => {
+        // Lazy peer lookup: consumers that never resolve a client IP pay
+        // nothing; the first @Ip / throttler / rate-limiter / logger call
+        // caches the peer via the shared trusted-IP resolver.
+        attachPeerResolver(request, () => this.server?.requestIP(request)?.address ?? undefined);
         return this.handleRequest(request);
       },
     });
@@ -131,6 +142,8 @@ export class BunHttpAdapter {
   }
 
   private handleError(error: unknown): Response {
+    // Server-side diagnostics always keep the full error; clients only see it
+    // when `development: true` was explicitly requested.
     console.error('Request error:', error);
 
     if (error instanceof Error && (error.name === 'TimeoutError' || error.message === 'Request timeout')) {
@@ -141,15 +154,33 @@ export class BunHttpAdapter {
     }
 
     if (error instanceof Error) {
-      const statusCode = (error as any).status || (error as any).statusCode || 500;
+      const explicitStatus = (error as any).status || (error as any).statusCode;
+      const statusCode = typeof explicitStatus === 'number' ? explicitStatus : 500;
+
+      // Status-bearing errors (HttpException-shaped) keep their safe payload.
+      // Plain errors are masked unless the adapter was constructed with
+      // `development: true`.
+      if (this.options.development === true || explicitStatus) {
+        return new Response(
+          JSON.stringify({
+            statusCode,
+            message: error.message,
+            error: error.name,
+          }),
+          {
+            status: statusCode,
+            headers: { 'Content-Type': 'application/json' },
+          }
+        );
+      }
+
       return new Response(
         JSON.stringify({
-          statusCode,
-          message: error.message,
-          error: error.name,
+          statusCode: 500,
+          message: 'Internal Server Error',
         }),
         {
-          status: statusCode,
+          status: 500,
           headers: { 'Content-Type': 'application/json' },
         }
       );

@@ -63,9 +63,10 @@ describe('BunHttpAdapter — deep routing and error handling', () => {
     expect(conflict.status).toBe(409);
     expect((await conflict.json()).statusCode).toBe(409);
 
+    // Plain errors are masked unless development: true was explicitly set.
     const plain = await fetch(base + '/no-status');
     expect(plain.status).toBe(500);
-    expect(await plain.json()).toEqual({ statusCode: 500, message: 'no status here', error: 'TypeError' });
+    expect(await plain.json()).toEqual({ statusCode: 500, message: 'Internal Server Error' });
   });
 
   test('non-Error thrown values return the generic 500 payload', async () => {
